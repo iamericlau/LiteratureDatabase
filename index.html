@@ -289,8 +289,8 @@ RECS.forEach(function(r){ var s=splitDesc(r.desc); r.cn=s.cn; r.en=s.en;
   var stats=[
     {n:META.total, s:"条", l:"文献总量"},
     {n:META.cats.length, s:"类", l:"主题分类"},
-    {n:META.yearMin+"–"+META.yearMax, s:"", l:"时间跨度"},
-    {n:META.sciPct, s:"%", l:"同行评议论文"}
+    {n:META.yearMin+"–"+META.yearMax, s:"", l:"时间跨度"}
+    /* 「同行评议论文68%」统计已删(2026-12-27, 用户决定): 该数字实为Type列体裁标签占比而非核验的评议状态, 表述过强 */
   ];
   el.innerHTML = stats.map(function(x){
     return '<div class="ts-stat"><div class="n">'+esc(x.n)+'<small>'+esc(x.s)+'</small></div><div class="l">'+esc(x.l)+'</div></div>';
