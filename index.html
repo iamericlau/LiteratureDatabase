@@ -278,7 +278,10 @@ function splitDesc(d){
   }
   return {cn:parts.join("\n"), en:""};
 }
-RECS.forEach(function(r){ var s=splitDesc(r.desc); r.cn=s.cn; r.en=s.en; });
+RECS.forEach(function(r){ var s=splitDesc(r.desc); r.cn=s.cn; r.en=s.en;
+  /* 排序键: yearStr → YYYYMMDD数值(缺月/日补0); 无日期→null(排末尾) — 2026-12-27修复同年不同月排序 */
+  var m=/^(\d{4})(?:-(\d{1,2}))?(?:-(\d{1,2}))?/.exec(r.yearStr||"");
+  r._y=m?(+m[1])*10000+(+(m[2]||0))*100+(+(m[3]||0)):null; });
 
 /* ---- masthead stats ---- */
 (function(){
@@ -332,7 +335,8 @@ var chGrid=document.getElementById('ch-grid');
   tl.innerHTML=META.years.map(function(y){
     return '<div class="tl-bar" data-year="'+y.y+'" title="'+y.y+' · '+y.c+' 份"><i style="height:'+Math.max(4,Math.round(y.c/max*100))+'%"></i></div>';
   }).join("");
-  lb.innerHTML='<span>'+META.yearMin+'</span><span>'+Math.round((META.yearMin+META.yearMax)/2)+'</span><span>'+META.yearMax+'</span>';
+  /* 中点标签已删(2026-12-27): 柱数=有记录的年份数, 位置与日历年份不一一对应, 算术平均中点(如2015)会误导 */
+  lb.innerHTML='<span>'+META.yearMin+'</span><span>'+META.yearMax+'</span>';
   tl.addEventListener("click",function(e){
     var b=e.target.closest(".tl-bar"); if(!b)return;
     var y=parseInt(b.dataset.year,10);
@@ -389,8 +393,8 @@ function applyFilters(){
     }
     return true;
   });
-  if(state.sort==="year-desc")filtered=filtered.slice().sort(function(a,b){return (b.year||0)-(a.year||0);});
-  else if(state.sort==="year-asc")filtered=filtered.slice().sort(function(a,b){return (a.year||9999)-(b.year||9999);});
+  if(state.sort==="year-desc")filtered=filtered.slice().sort(function(a,b){var x=a._y,y=b._y;if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return y-x;});
+  else if(state.sort==="year-asc")filtered=filtered.slice().sort(function(a,b){var x=a._y,y=b._y;if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return x-y;});
   else if(state.sort==="cites-desc")filtered=filtered.slice().sort(function(a,b){return (b.cites==null?-1:b.cites)-(a.cites==null?-1:a.cites);});
 }
 
